@@ -466,11 +466,11 @@ const AuthPage = () => {
               <ArrowRight className="w-4 h-4" />
             </Button>
 
-            {isLogin && import.meta.env.DEV && (
+            {isLogin && (
               <div className="mt-4 rounded-xl border border-border/40 bg-secondary/15 p-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono uppercase tracking-wider text-[10px] text-muted-foreground">
-                    Test Credentials (Dev)
+                    Demo Credentials
                   </span>
                   <div className="flex gap-1.5">
                     <Button

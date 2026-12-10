@@ -3,13 +3,39 @@ import { hashPassword } from './password';
 import { getProblemSignature } from '../services/scraper';
 
 export async function seedDatabase() {
-  const userCount = await prisma.user.count();
-  if (userCount > 0) {
-    return;
-  }
-
   const passwordHash = await hashPassword('AlgoSphere!123');
   const now = new Date();
+
+  const userCount = await prisma.user.count();
+  if (userCount > 0) {
+    // Ensure demo1 and demo2 exist even on previously seeded databases
+    for (const demo of [
+      { username: 'demo1', displayName: 'Demo User 1', bio: 'Primary test account for AlgoArena squads and challenges.', favoriteTopic: 'graphs', favoritePlatform: 'LeetCode' },
+      { username: 'demo2', displayName: 'Demo User 2', bio: 'Secondary test account for friends and head-to-head challenges.', favoriteTopic: 'dynamic programming', favoritePlatform: 'Codeforces' },
+    ]) {
+      const email = `${demo.username}@example.com`;
+      const existing = await prisma.user.findFirst({
+        where: { OR: [{ email }, { username: demo.username }] },
+      });
+      if (!existing) {
+        await prisma.user.create({
+          data: {
+            email,
+            username: demo.username,
+            displayName: demo.displayName,
+            bio: demo.bio,
+            favoriteTopic: demo.favoriteTopic,
+            favoritePlatform: demo.favoritePlatform,
+            avatarUrl: `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(demo.username)}`,
+            passwordHash,
+            authProvider: 'local',
+            createdAt: now,
+          },
+        });
+      }
+    }
+    return;
+  }
 
   const seedUsers = [
     { username: 'demo1', displayName: 'Demo User 1', bio: 'Primary test account for AlgoArena squads and challenges.', favoriteTopic: 'graphs', favoritePlatform: 'LeetCode' },
