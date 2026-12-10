@@ -5,8 +5,9 @@
     "dev:frontend": "npm --prefix frontend run dev",
     "build:frontend": "npm --prefix frontend run build",
     "test:frontend": "npm --prefix frontend run test",
-    "dev:backend": "cd backend && go run ./cmd/algosphere serve",
-    "test:backend": "cd backend && go test ./...",
-    "build": "npm run build:frontend"
+    "dev:backend": "npm --prefix backend run dev",
+    "build:backend": "npm --prefix backend run build",
+    "db:push": "npm --prefix backend run db:push",
+    "build": "npm run build:backend && npm run build:frontend"
   }
 }

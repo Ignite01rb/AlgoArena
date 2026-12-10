@@ -465,6 +465,47 @@ const AuthPage = () => {
               {isSubmitting ? "Please wait" : isLogin ? "Sign in" : "Create account"}
               <ArrowRight className="w-4 h-4" />
             </Button>
+
+            {isLogin && import.meta.env.DEV && (
+              <div className="mt-4 rounded-xl border border-border/40 bg-secondary/15 p-3 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono uppercase tracking-wider text-[10px] text-muted-foreground">
+                    Test Credentials (Dev)
+                  </span>
+                  <div className="flex gap-1.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 px-2.5 text-[11px] font-mono cursor-pointer"
+                      onClick={() => {
+                        setIdentifier("demo1@example.com");
+                        setPassword("AlgoSphere!123");
+                      }}
+                    >
+                      Fill demo1
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 px-2.5 text-[11px] font-mono cursor-pointer"
+                      onClick={() => {
+                        setIdentifier("demo2@example.com");
+                        setPassword("AlgoSphere!123");
+                      }}
+                    >
+                      Fill demo2
+                    </Button>
+                  </div>
+                </div>
+                <p className="mt-1.5 font-mono text-[11px] text-muted-foreground">
+                  Email: <span className="text-foreground">demo1@example.com</span> /{" "}
+                  <span className="text-foreground">demo2@example.com</span> · Password:{" "}
+                  <span className="text-foreground">AlgoSphere!123</span>
+                </p>
+              </div>
+            )}
           </form>
 
           <div className="mt-8 text-center">

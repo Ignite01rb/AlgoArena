@@ -12,6 +12,8 @@ export async function seedDatabase() {
   const now = new Date();
 
   const seedUsers = [
+    { username: 'demo1', displayName: 'Demo User 1', bio: 'Primary test account for AlgoArena squads and challenges.', favoriteTopic: 'graphs', favoritePlatform: 'LeetCode' },
+    { username: 'demo2', displayName: 'Demo User 2', bio: 'Secondary test account for friends and head-to-head challenges.', favoriteTopic: 'dynamic programming', favoritePlatform: 'Codeforces' },
     { username: 'alex', displayName: 'Alex Rivera', bio: 'Obsessed with contest prep and clean implementations.', favoriteTopic: 'graphs', favoritePlatform: 'Codeforces' },
     { username: 'maya', displayName: 'Maya Chen', bio: 'Patterns, interview prep, and weekly mock rounds.', favoriteTopic: 'dynamic programming', favoritePlatform: 'LeetCode' },
     { username: 'joe', displayName: 'Joe Park', bio: 'Prefers tricky math problems and fast submissions.', favoriteTopic: 'math', favoritePlatform: 'AtCoder' },
@@ -47,6 +49,8 @@ export async function seedDatabase() {
   }
 
   const alex = createdUsers['alex'];
+  const demo1 = createdUsers['demo1'];
+  const demo2 = createdUsers['demo2'];
   const friendUsernames = ['maya', 'joe', 'sam', 'chris', 'eli'];
   for (const fUsername of friendUsernames) {
     const friend = createdUsers[fUsername];
@@ -58,11 +62,31 @@ export async function seedDatabase() {
     });
   }
 
+  // Connect demo1 and demo2 with each other and a few seeded teammates
+  for (const fUsername of ['demo2', 'alex', 'maya', 'joe']) {
+    const friend = createdUsers[fUsername];
+    await prisma.friendship.createMany({
+      data: [
+        { userId: demo1.id, friendId: friend.id, status: 'accepted', createdAt: now },
+        { userId: friend.id, friendId: demo1.id, status: 'accepted', createdAt: now },
+      ],
+    });
+  }
+  for (const fUsername of ['alex', 'sam']) {
+    const friend = createdUsers[fUsername];
+    await prisma.friendship.createMany({
+      data: [
+        { userId: demo2.id, friendId: friend.id, status: 'accepted', createdAt: now },
+        { userId: friend.id, friendId: demo2.id, status: 'accepted', createdAt: now },
+      ],
+    });
+  }
+
   const squadsData = [
-    { name: 'Interview Sprint', owner: 'alex', members: ['alex', 'maya', 'sam', 'chris', 'pat'] },
-    { name: 'Graphs After Dark', owner: 'alex', members: ['alex', 'nina', 'eli', 'kim'] },
-    { name: 'Weekend Contest Crew', owner: 'alex', members: ['alex', 'joe', 'lee', 'nina', 'rue'] },
-    { name: 'DP Study Hall', owner: 'alex', members: ['alex', 'maya', 'joe', 'dan'] },
+    { name: 'Interview Sprint', owner: 'demo1', members: ['demo1', 'demo2', 'alex', 'maya', 'sam', 'chris', 'pat'] },
+    { name: 'Graphs After Dark', owner: 'alex', members: ['alex', 'demo1', 'nina', 'eli', 'kim'] },
+    { name: 'Weekend Contest Crew', owner: 'alex', members: ['alex', 'demo2', 'joe', 'lee', 'nina', 'rue'] },
+    { name: 'DP Study Hall', owner: 'demo2', members: ['demo2', 'demo1', 'alex', 'maya', 'joe', 'dan'] },
     { name: 'Implementation Ladder', owner: 'alex', members: ['alex', 'kim', 'lee', 'pat', 'rue'] },
   ];
 

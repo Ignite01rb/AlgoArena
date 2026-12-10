@@ -8,6 +8,7 @@ import { friendsRouter } from './routes/friends';
 import { challengesRouter } from './routes/challenges';
 import { seedDatabase } from './utils/seed';
 import { initSearchIndex } from './utils/search';
+import { ensureSqliteAutoincrement } from './utils/sqlite-fix';
 
 // Global BigInt JSON serialization patch
 (BigInt.prototype as any).toJSON = function () {
@@ -82,6 +83,8 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 // Bootloader function
 async function startServer() {
   try {
+    await ensureSqliteAutoincrement();
+
     // Seed Database if enabled
     if (config.seedDemoData) {
       console.log('Seeding demo database...');
