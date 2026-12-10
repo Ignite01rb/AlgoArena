@@ -19,15 +19,13 @@ fi
 echo "Detected database provider: $PROVIDER"
 node switch-db.js "$PROVIDER"
 
-# If a database URL is present, run db push to sync schema
-if [ -n "$DATABASE_URL" ]; then
-  echo "Prisma database URL detected. Pushing schema..."
-  npx prisma db push --skip-generate
-else
-  echo "No database URL detected. Skipping database sync."
+# Regenerate Prisma Client only if runtime provider differs from Docker build default (postgresql)
+if [ "$PROVIDER" != "postgresql" ]; then
+  npx prisma generate
 fi
+
+echo "Pushing Prisma schema for $PROVIDER..."
+npx prisma db push --skip-generate
 
 echo "Starting Node.js application..."
 exec node dist/index.js
-
-
