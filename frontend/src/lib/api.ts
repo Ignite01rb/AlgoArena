@@ -89,6 +89,8 @@ export const setStoredToken = (token: string | null) => {
   localStorage.setItem(TOKEN_STORAGE_KEY, token);
 };
 
+const API_TIMEOUT_MS = 20_000;
+
 async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set("Accept", "application/json");
@@ -104,11 +106,22 @@ async function apiRequest<T>(path: string, options: RequestOptions = {}): Promis
     }
   }
 
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+  if (options.signal) {
+    if (options.signal.aborted) {
+      controller.abort();
+    } else {
+      options.signal.addEventListener("abort", () => controller.abort(), { once: true });
+    }
+  }
+
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
       headers,
+      signal: controller.signal,
     });
   } catch (error) {
     throw new ApiError(
@@ -118,6 +131,8 @@ async function apiRequest<T>(path: string, options: RequestOptions = {}): Promis
         detail: error,
       }
     );
+  } finally {
+    window.clearTimeout(timeoutId);
   }
 
   if (response.status === 204) {
